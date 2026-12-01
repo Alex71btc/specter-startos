@@ -1,7 +1,11 @@
 import { FileHelper, z } from '@start9labs/start-sdk'
 import { sdk } from '../sdk'
 
-const passwordHash = z.object({ salt: z.string(), pwdhash: z.string() })
+const passwordHash = z.object({
+  salt: z.string(),
+  pwdhash: z.string(),
+  iterations: z.number().int().positive().optional(),
+})
 
 const shape = z.array(
   z.looseObject({

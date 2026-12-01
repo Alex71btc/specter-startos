@@ -48,18 +48,22 @@ export const electrumBinding = {
 const newSalt = () =>
   createHash('sha256').update(randomBytes(60)).digest('base64')
 
-// Specter's own scheme (cryptoadvance/specter/user.py hash_password): PBKDF2-SHA256, 10000 rounds, keyed on the salt's base64 text.
+// Specter's own scheme (cryptoadvance/specter/util/password.py hash_password): PBKDF2-SHA256, 600000 rounds (Specter v2.4.0), keyed on the salt's base64 text.
 export const hashAdminPassword = (password: string): PasswordHash => {
   const salt = newSalt()
   return {
     salt,
-    pwdhash: pbkdf2Sync(password, salt, 10000, 32, 'sha256').toString('base64'),
+    pwdhash: pbkdf2Sync(password, salt, 600000, 32, 'sha256').toString(
+      'base64',
+    ),
+    iterations: 600000,
   }
 }
 
 export const lockedAdminPassword = (): PasswordHash => ({
   salt: newSalt(),
   pwdhash: randomBytes(32).toString('base64'),
+  iterations: 600000,
 })
 
 // The user secret is encrypted under the old password, so it and the Swan data under it are discarded, as Specter does itself.

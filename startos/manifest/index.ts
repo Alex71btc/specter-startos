@@ -17,7 +17,7 @@ export const manifest = setupManifest({
         dockerBuild: {
           buildArgs: {
             IMAGE:
-              'ghcr.io/cryptoadvance/specter-desktop:v2.3.0@sha256:583735f94ae2556a0b089edcacc282431688d9670bacbce097391eff683086e6',
+              'ghcr.io/cryptoadvance/specter-desktop:v2.4.0@sha256:c64d587a3563ea777b6b4c9d0032568fca015f82f3bc3314476cf2cc1bddde7e',
           },
         },
       },
