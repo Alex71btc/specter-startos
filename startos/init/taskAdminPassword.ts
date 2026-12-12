@@ -1,5 +1,9 @@
 import { resetPassword } from '../actions/resetPassword'
-import { configJson } from '../fileModels/config.json'
+import {
+  configJson,
+  passwordOnlyConfig,
+  updateConfig,
+} from '../fileModels/config.json'
 import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
@@ -17,7 +21,7 @@ export const taskAdminPassword = sdk.setupOnInit(async (effects) => {
     }
     // Specter's own first-start admin password is "admin", so no known password is left in place.
     await setAdminPassword(effects, lockedAdminPassword())
-    await configJson.merge(effects, { auth: { method: 'passwordonly' } })
+    await updateConfig(effects, passwordOnlyConfig)
     await storeJson.merge(effects, { adminPasswordSet: false })
   }
 

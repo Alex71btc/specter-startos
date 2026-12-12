@@ -1,7 +1,7 @@
 import { utils } from '@start9labs/start-sdk'
 import { generateRpcUserDependent } from 'bitcoin-core-startos/startos/actions/generateRpcUserDependent'
 import { bitcoinCoreJson } from '../fileModels/bitcoin_core.json'
-import { configJson } from '../fileModels/config.json'
+import { configJson, updateConfig } from '../fileModels/config.json'
 import { spectrumNodeJson } from '../fileModels/spectrum_node.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
@@ -104,11 +104,12 @@ export const selectNode = sdk.Action.withInput(
       const backend = input.node.value.backend as SpectrumBackend
 
       // Merged, not written: config.json also holds auth and Specter's own settings.
-      await configJson.merge(effects, {
+      await updateConfig(effects, (config) => ({
+        ...config,
         active_node_alias: 'spectrum_node',
         spectrum_backend: backend,
         bitcoind: false,
-      })
+      }))
       await spectrumNodeJson.write(effects, SPECTRUM_NODE_DEFAULTS)
 
       return {
@@ -122,11 +123,12 @@ export const selectNode = sdk.Action.withInput(
       }
     }
 
-    await configJson.merge(effects, {
+    await updateConfig(effects, (config) => ({
+      ...config,
       active_node_alias: 'bitcoin_core',
       spectrum_backend: null,
       bitcoind: true,
-    })
+    }))
 
     const existingBitcoinNode = await bitcoinCoreJson
       .read((n) => n)

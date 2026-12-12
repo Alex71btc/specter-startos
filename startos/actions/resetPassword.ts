@@ -1,5 +1,5 @@
 import { utils } from '@start9labs/start-sdk'
-import { configJson } from '../fileModels/config.json'
+import { passwordOnlyConfig, updateConfig } from '../fileModels/config.json'
 import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
@@ -40,12 +40,11 @@ export const resetPassword = sdk.Action.withoutInput(
       effects,
       hashAdminPassword(password),
     )
-    if (
-      (await configJson.read((c) => c.auth?.method).once()) !==
-      'usernamepassword'
-    ) {
-      await configJson.merge(effects, { auth: { method: 'passwordonly' } })
-    }
+    await updateConfig(effects, (config) =>
+      config.auth?.method === 'usernamepassword'
+        ? null
+        : passwordOnlyConfig(config),
+    )
     await storeJson.merge(effects, { adminPasswordSet: true })
     await sdk.restart(effects)
 

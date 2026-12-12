@@ -1,4 +1,4 @@
-import { FileHelper, z } from '@start9labs/start-sdk'
+import { FileHelper, T, z } from '@start9labs/start-sdk'
 import { sdk } from '../sdk'
 
 const shape = z.looseObject({
@@ -15,7 +15,23 @@ const shape = z.looseObject({
     .catch(undefined),
 })
 
-export const configJson = FileHelper.json(
+type Config = z.infer<typeof shape>
+
+const file = FileHelper.json(
   { base: sdk.volumes.main, subpath: '.specter/config.json' },
   shape,
 )
+
+export const configJson: Pick<typeof file, 'read'> = file
+
+/** Rejects malformed JSON without replacing Specter's configuration. */
+export function updateConfig(
+  effects: T.Effects,
+  change: (config: Config) => Config | null,
+) {
+  return file.update(effects, (current) => change(current ?? shape.parse({})))
+}
+
+export function passwordOnlyConfig(config: Config): Config {
+  return { ...config, auth: { ...config.auth, method: 'passwordonly' } }
+}
